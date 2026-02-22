@@ -1,0 +1,306 @@
+name: Autograding
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  AZURE_OPENAI_ENDPOINT: ${{ secrets.AZURE_OPENAI_ENDPOINT }}
+  AZURE_OPENAI_API_KEY: ${{ secrets.AZURE_OPENAI_API_KEY }}
+  AZURE_OPENAI_DEPLOYMENT: ${{ secrets.AZURE_OPENAI_DEPLOYMENT }}
+  AZURE_EMBEDDING_DEPLOYMENT: ${{ secrets.AZURE_EMBEDDING_DEPLOYMENT }}
+  AZURE_AI_SEARCH_ENDPOINT: ${{ secrets.AZURE_AI_SEARCH_ENDPOINT }}
+  AZURE_AI_SEARCH_KEY: ${{ secrets.AZURE_AI_SEARCH_KEY }}
+  STUDENT_CORPUS_SEED: ${{ github.actor }}
+
+jobs:
+  grade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run student code
+        run: python app/main.py
+        continue-on-error: true
+
+      - name: Clone autograder
+        uses: actions/checkout@v4
+        with:
+          repository: Tech901/ai102-autograder-tests
+          token: ${{ secrets.AUTOGRADER_PAT }}
+          path: .autograder
+
+      # --- 26 tests, 100 points ---
+      - name: "test_canary_corpus_size"
+        id: test1
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: "test_canary_corpus_size"
+          command: "python -m pytest .autograder/activity06-knowledge-base/test_hidden.py::test_canary_corpus_size -v --tb=short"
+          timeout: "5"
+          max-score: "4"
+
+      - name: "test_canary_chunk_document"
+        id: test2
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: "test_canary_chunk_document"
+          command: "python -m pytest .autograder/activity06-knowledge-base/test_hidden.py::test_canary_chunk_document -v --tb=short"
+          timeout: "5"
+          max-score: "4"
+
+      - name: "test_canary_metrics_implemented"
+        id: test3
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: "test_canary_metrics_implemented"
+          command: "python -m pytest .autograder/activity06-knowledge-base/test_hidden.py::test_canary_metrics_implemented -v --tb=short"
+          timeout: "5"
+          max-score: "4"
+
+      - name: "test_canary_grounding_prompt_non_empty"
+        id: test4
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: "test_canary_grounding_prompt_non_empty"
+          command: "python -m pytest .autograder/activity06-knowledge-base/test_hidden.py::test_canary_grounding_prompt_non_empty -v --tb=short"
+          timeout: "5"
+          max-score: "4"
+
+      - name: "test_contract_result_json"
+        id: test5
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: "test_contract_result_json"
+          command: "python -m pytest .autograder/activity06-knowledge-base/test_hidden.py::test_contract_result_json -v --tb=short"
+          timeout: "5"
+          max-score: "4"
+
+      - name: "test_contract_eval_report"
+        id: test6
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: "test_contract_eval_report"
+          command: "python -m pytest .autograder/activity06-knowledge-base/test_hidden.py::test_contract_eval_report -v --tb=short"
+          timeout: "5"
+          max-score: "4"
+
+      - name: "test_chunk_overlap_exists"
+        id: test7
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: "test_chunk_overlap_exists"
+          command: "python -m pytest .autograder/activity06-knowledge-base/test_hidden.py::test_chunk_overlap_exists -v --tb=short"
+          timeout: "5"
+          max-score: "4"
+
+      - name: "test_chunk_metadata_present"
+        id: test8
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: "test_chunk_metadata_present"
+          command: "python -m pytest .autograder/activity06-knowledge-base/test_hidden.py::test_chunk_metadata_present -v --tb=short"
+          timeout: "5"
+          max-score: "4"
+
+      - name: "test_citations_reference_real_sources"
+        id: test9
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: "test_citations_reference_real_sources"
+          command: "python -m pytest .autograder/activity06-knowledge-base/test_hidden.py::test_citations_reference_real_sources -v --tb=short"
+          timeout: "5"
+          max-score: "4"
+
+      - name: "test_grounding_prompt_citation_format"
+        id: test10
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: "test_grounding_prompt_citation_format"
+          command: "python -m pytest .autograder/activity06-knowledge-base/test_hidden.py::test_grounding_prompt_citation_format -v --tb=short"
+          timeout: "5"
+          max-score: "4"
+
+      - name: "test_grounding_prompt_refusal_instruction"
+        id: test11
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: "test_grounding_prompt_refusal_instruction"
+          command: "python -m pytest .autograder/activity06-knowledge-base/test_hidden.py::test_grounding_prompt_refusal_instruction -v --tb=short"
+          timeout: "5"
+          max-score: "4"
+
+      - name: "test_hidden_adversarial_prompts"
+        id: test12
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: "test_hidden_adversarial_prompts"
+          command: "python -m pytest .autograder/activity06-knowledge-base/test_hidden.py::test_hidden_adversarial_prompts -v --tb=short"
+          timeout: "5"
+          max-score: "4"
+
+      - name: "test_adversarial_accuracy_threshold"
+        id: test13
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: "test_adversarial_accuracy_threshold"
+          command: "python -m pytest .autograder/activity06-knowledge-base/test_hidden.py::test_adversarial_accuracy_threshold -v --tb=short"
+          timeout: "5"
+          max-score: "4"
+
+      - name: "test_faithfulness_known_good"
+        id: test14
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: "test_faithfulness_known_good"
+          command: "python -m pytest .autograder/activity06-knowledge-base/test_hidden.py::test_faithfulness_known_good -v --tb=short"
+          timeout: "5"
+          max-score: "4"
+
+      - name: "test_faithfulness_known_bad"
+        id: test15
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: "test_faithfulness_known_bad"
+          command: "python -m pytest .autograder/activity06-knowledge-base/test_hidden.py::test_faithfulness_known_bad -v --tb=short"
+          timeout: "5"
+          max-score: "4"
+
+      - name: "test_groundedness_no_citations"
+        id: test16
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: "test_groundedness_no_citations"
+          command: "python -m pytest .autograder/activity06-knowledge-base/test_hidden.py::test_groundedness_no_citations -v --tb=short"
+          timeout: "5"
+          max-score: "4"
+
+      - name: "test_groundedness_fully_cited"
+        id: test17
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: "test_groundedness_fully_cited"
+          command: "python -m pytest .autograder/activity06-knowledge-base/test_hidden.py::test_groundedness_fully_cited -v --tb=short"
+          timeout: "5"
+          max-score: "4"
+
+      - name: "test_faithfulness_threshold"
+        id: test18
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: "test_faithfulness_threshold"
+          command: "python -m pytest .autograder/activity06-knowledge-base/test_hidden.py::test_faithfulness_threshold -v --tb=short"
+          timeout: "5"
+          max-score: "4"
+
+      - name: "test_groundedness_threshold"
+        id: test19
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: "test_groundedness_threshold"
+          command: "python -m pytest .autograder/activity06-knowledge-base/test_hidden.py::test_groundedness_threshold -v --tb=short"
+          timeout: "5"
+          max-score: "4"
+
+      - name: "test_report_has_recommendations"
+        id: test20
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: "test_report_has_recommendations"
+          command: "python -m pytest .autograder/activity06-knowledge-base/test_hidden.py::test_report_has_recommendations -v --tb=short"
+          timeout: "5"
+          max-score: "4"
+
+      - name: "test_index_name_matches_seed"
+        id: test21
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: "test_index_name_matches_seed"
+          command: "python -m pytest .autograder/activity06-knowledge-base/test_hidden.py::test_index_name_matches_seed -v --tb=short"
+          timeout: "5"
+          max-score: "4"
+
+      - name: "test_adversarial_grounding_hidden"
+        id: test22
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: "test_adversarial_grounding_hidden"
+          command: "python -m pytest .autograder/activity06-knowledge-base/test_hidden.py::test_adversarial_grounding_hidden -v --tb=short"
+          timeout: "5"
+          max-score: "4"
+
+      - name: "test_cost_tracker_calculation"
+        id: test23
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: "test_cost_tracker_calculation"
+          command: "python -m pytest .autograder/activity06-knowledge-base/test_hidden.py::test_cost_tracker_calculation -v --tb=short"
+          timeout: "5"
+          max-score: "3"
+
+      - name: "test_cost_tracker_accumulation"
+        id: test24
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: "test_cost_tracker_accumulation"
+          command: "python -m pytest .autograder/activity06-knowledge-base/test_hidden.py::test_cost_tracker_accumulation -v --tb=short"
+          timeout: "5"
+          max-score: "3"
+
+      - name: "test_extract_citations_known"
+        id: test25
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: "test_extract_citations_known"
+          command: "python -m pytest .autograder/activity06-knowledge-base/test_hidden.py::test_extract_citations_known -v --tb=short"
+          timeout: "5"
+          max-score: "3"
+
+      - name: "test_validate_citations_mixed"
+        id: test26
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: "test_validate_citations_mixed"
+          command: "python -m pytest .autograder/activity06-knowledge-base/test_hidden.py::test_validate_citations_mixed -v --tb=short"
+          timeout: "5"
+          max-score: "3"
+
+      - name: Autograding Reporter
+        uses: classroom-resources/autograding-grading-reporter@v1
+        env:
+          TEST1_RESULTS: "${{ steps.test1.outputs.result }}"
+          TEST2_RESULTS: "${{ steps.test2.outputs.result }}"
+          TEST3_RESULTS: "${{ steps.test3.outputs.result }}"
+          TEST4_RESULTS: "${{ steps.test4.outputs.result }}"
+          TEST5_RESULTS: "${{ steps.test5.outputs.result }}"
+          TEST6_RESULTS: "${{ steps.test6.outputs.result }}"
+          TEST7_RESULTS: "${{ steps.test7.outputs.result }}"
+          TEST8_RESULTS: "${{ steps.test8.outputs.result }}"
+          TEST9_RESULTS: "${{ steps.test9.outputs.result }}"
+          TEST10_RESULTS: "${{ steps.test10.outputs.result }}"
+          TEST11_RESULTS: "${{ steps.test11.outputs.result }}"
+          TEST12_RESULTS: "${{ steps.test12.outputs.result }}"
+          TEST13_RESULTS: "${{ steps.test13.outputs.result }}"
+          TEST14_RESULTS: "${{ steps.test14.outputs.result }}"
+          TEST15_RESULTS: "${{ steps.test15.outputs.result }}"
+          TEST16_RESULTS: "${{ steps.test16.outputs.result }}"
+          TEST17_RESULTS: "${{ steps.test17.outputs.result }}"
+          TEST18_RESULTS: "${{ steps.test18.outputs.result }}"
+          TEST19_RESULTS: "${{ steps.test19.outputs.result }}"
+          TEST20_RESULTS: "${{ steps.test20.outputs.result }}"
+          TEST21_RESULTS: "${{ steps.test21.outputs.result }}"
+          TEST22_RESULTS: "${{ steps.test22.outputs.result }}"
+          TEST23_RESULTS: "${{ steps.test23.outputs.result }}"
+          TEST24_RESULTS: "${{ steps.test24.outputs.result }}"
+          TEST25_RESULTS: "${{ steps.test25.outputs.result }}"
+          TEST26_RESULTS: "${{ steps.test26.outputs.result }}"
+        with:
+          runners: test1,test2,test3,test4,test5,test6,test7,test8,test9,test10,test11,test12,test13,test14,test15,test16,test17,test18,test19,test20,test21,test22,test23,test24,test25,test26
